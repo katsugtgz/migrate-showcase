@@ -1,0 +1,51 @@
+AGENTS.md
+  s_8167b674f47d84::t_00dd1180be3ad1 1-35
+app/about/AboutClient.tsx
+  s_0d7ac4aa3e011e::t_91a2383ae831c2 11,14-19,21,24,29,38,40,43,50-51,57,68,76,84,87,94,101,105,107,111
+app/layout.tsx
+  s_0d7ac4aa3e011e::t_029ea9d283f4fc 1,15,17,22-28,58-63,65-68
+app/projects/ProjectsClient.tsx
+  s_0d7ac4aa3e011e::t_f1ac6fce06b94f 23-26,29,32-37,39,42,47,50-61,63-64,66-67,69-73,75-101,103-114,116-125,127,129-142,144-169,174
+components/Contact.tsx
+  s_0d7ac4aa3e011e::t_de930793379b13 2-3,33,36-43,45-52,56-64,66-80,82-84,86-87,90,93,95-99,101-106,108-123,125-126
+components/IDCard.tsx
+  s_0d7ac4aa3e011e::t_a95197d4c8a431 3,22,58-83,85-89,91,97,99-104
+components/Marquee.tsx
+  s_0d7ac4aa3e011e::t_f2febb3d0f6c2b 34,40-44,50,53,56,69,85-89,91-98,100-102
+components/Navbar.tsx
+  s_0d7ac4aa3e011e::t_c906b313a51075 2-5,11,13-14,16-20,24-27,29-30,32-34,36-39,41-43,45-48,50,52-57,60-67,70-72,77-80,82-96,102-103,116-131,133-162,164-170
+components/Preloader.tsx
+  s_0d7ac4aa3e011e::t_5e0ace96531b97 2,8-12,14,17-20,22,25-30
+components/Projects.tsx
+  s_0d7ac4aa3e011e::t_1648624fed458f 16-23,32-36,38-41,43-55,57-65,68,70-75,77-78,82,86,88-106,108-112,114-116,118-119
+components/Quote.tsx
+  s_0d7ac4aa3e011e::t_f76b6af619dedc 7-16,18-19,21-24,26-29,31-32,34-42
+components/VTuberLogos.tsx
+  s_0d7ac4aa3e011e::t_e488d395faf4d9 3,23,28,33,45-57,59-61,63-66,68-72,74-77,79-81,83,85,92-105
+lib/constants.ts
+  s_0d7ac4aa3e011e::t_f1f4fdf6e822bb 21-24,33,36,43,46,53,56,63,66,166-168
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "23a1810b960aacb5abb93a00d337cbb1a30b3846",
+  "prompts": {},
+  "sessions": {
+    "s_0d7ac4aa3e011e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26ac5-deb8-7bc2-bad2-52f7f01fa390",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Muhammad Naufal Mahdi <053792227@ecampus.ut.ac.id>"
+    },
+    "s_8167b674f47d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27556-adca-7191-a889-59e6d3d9b437",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Muhammad Naufal Mahdi <053792227@ecampus.ut.ac.id>"
+    }
+  }
+}
