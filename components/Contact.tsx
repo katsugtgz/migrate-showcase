@@ -1,6 +1,6 @@
 "use client";
-import { useRef, useState } from "react";
-import { LazyMotion, domAnimation, m, useScroll, useTransform, useReducedMotion } from "motion/react";
+
+import { useEffect, useRef, useState } from "react";
 import { CONTACT_CTA, SOCIALS, IDENTITY } from "@/lib/constants";
 
 const SOCIAL_ICONS: Record<string, React.FC<React.SVGProps<SVGSVGElement>>> = {
@@ -29,118 +29,100 @@ const SOCIAL_ICONS: Record<string, React.FC<React.SVGProps<SVGSVGElement>>> = {
 };
 
 export default function Contact() {
-  const ref = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const shouldReduceMotion = useReducedMotion();
-  const y = useTransform(scrollYProgress, [0, 1], [60, -60]);
-
+  const timerRef = useRef<number | null>(null);
   const headingWords = CONTACT_CTA.heading.split(" ");
 
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
   const copyEmail = async () => {
-    await navigator.clipboard.writeText(IDENTITY.email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(IDENTITY.email);
+      setCopied(true);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable in insecure/blocked contexts
+    }
   };
 
   return (
-    <LazyMotion features={domAnimation}>
-      <section
-        id="contact"
-        ref={ref}
-        data-testid="contact-section"
-        className="relative z-10 bg-[var(--bg)] px-6 md:px-12 py-32 md:py-48 overflow-hidden"
-      >
-        <div className="max-w-5xl mx-auto text-center">
-          <m.p
-            className="text-[var(--fg-muted)] font-mono text-xs mb-8"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-          >
-            Contact
-          </m.p>
+    <section
+      id="contact"
+      data-testid="contact-section"
+      className="section-lazy relative z-10 bg-[var(--bg)] px-6 md:px-12 py-32 md:py-44 overflow-hidden"
+    >
+      <div className="max-w-5xl mx-auto text-center reveal-on-scroll">
+        <p className="text-[var(--fg-muted)] font-mono text-xs tracking-wider uppercase mb-8">
+          Contact
+        </p>
 
-          <h2
-            className="font-display text-[var(--fg)] uppercase leading-none mb-6"
-            style={{ fontSize: "clamp(48px, 10vw, 120px)" }}
-          >
-            {headingWords.map((word, i) => (
-              <m.span
-                key={word}
-                className={`inline-block mr-[0.3em] ${i === headingWords.length - 1 ? "text-[var(--accent)]" : ""}`}
-                initial={{ opacity: 0, y: 50 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: i * 0.1 }}
-              >
-                {word}
-              </m.span>
-            ))}
-          </h2>
+        <h2
+          className="font-display text-[var(--fg)] uppercase leading-none mb-6"
+          style={{ fontSize: "clamp(48px, 10vw, 120px)" }}
+        >
+          {headingWords.map((word, i) => (
+            <span
+              key={word}
+              className={`inline-block mr-[0.28em] last:mr-0 ${
+                i === headingWords.length - 1 ? "text-[var(--accent)]" : ""
+              }`}
+            >
+              {word}
+            </span>
+          ))}
+        </h2>
 
-          <m.p
-            className="text-[var(--fg-muted)] font-body text-lg mb-14 max-w-lg mx-auto"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-          >
-            {CONTACT_CTA.subheading}
-          </m.p>
+        <p className="text-[var(--fg-muted)] font-body text-lg mb-12 max-w-lg mx-auto text-pretty">
+          {CONTACT_CTA.subheading}
+        </p>
 
-          <m.a
+        <div className="flex flex-col items-center gap-4">
+          <a
             href={`mailto:${CONTACT_CTA.email}`}
             data-testid="contact-email-link"
-            className="inline-flex items-center gap-3 bg-[var(--fg)] text-[var(--bg)] font-mono rounded-full px-10 py-5 text-sm transition-colors duration-[var(--duration-normal)]"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.5 }}
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.97 }}
+            className="inline-flex items-center gap-3 bg-[var(--fg)] text-[var(--bg)] font-mono rounded-full px-10 py-5 text-sm hover:bg-[var(--accent)] hover:text-white hover:scale-[1.03] active:scale-[0.97] transition-[background-color,color,transform] duration-200"
           >
             {CONTACT_CTA.email}
-          </m.a>
+          </a>
 
-          <m.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.55 }}
-            className="mt-4"
+          <button
+            type="button"
+            onClick={copyEmail}
+            className="inline-flex items-center justify-center gap-2 min-h-11 px-4 text-[var(--fg-muted)] hover:text-[var(--fg)] font-body text-sm tracking-wider transition-colors duration-[var(--duration-fast)]"
+            aria-label="Copy email address to clipboard"
           >
-            <button
-              onClick={copyEmail}
-              className="inline-flex items-center gap-2 text-[var(--fg-muted)] hover:text-[var(--fg)] font-body text-sm tracking-wider transition-colors duration-[var(--duration-fast)]"
-              aria-label="Copy email address to clipboard"
-            >
-              {copied ? "Copied!" : "Copy email"}
-            </button>
-          </m.div>
-
-          <m.div style={shouldReduceMotion ? undefined : { y }} className="mt-20 flex justify-center gap-8">
-            {SOCIALS.map((s) => {
-              const Icon = SOCIAL_ICONS[s.label];
-              return (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.label}
-                  className="text-[var(--fg)] hover:text-[var(--accent)] transition-colors duration-[var(--duration-fast)] min-w-11 min-h-11 flex items-center justify-center"
-                >
-                  {Icon && <Icon className="size-5" aria-hidden="true" />}
-                </a>
-              );
-            })}
-          </m.div>
+            {copied ? "Copied!" : "Copy email"}
+          </button>
+          <span className="sr-only" aria-live="polite">
+            {copied ? "Email copied to clipboard" : ""}
+          </span>
         </div>
-      </section>
-    </LazyMotion>
+
+        <div className="mt-16 flex justify-center gap-6">
+          {SOCIALS.map((s) => {
+            const Icon = SOCIAL_ICONS[s.label];
+            return (
+              <a
+                key={s.label}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={s.label}
+                className="text-[var(--fg)] hover:text-[var(--accent)] hover:-translate-y-0.5 transition-[color,transform] duration-200 min-w-11 min-h-11 rounded-full border border-[var(--border)] hover:border-[var(--accent)] flex items-center justify-center"
+              >
+                {Icon && <Icon className="size-5" aria-hidden="true" />}
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
   );
 }

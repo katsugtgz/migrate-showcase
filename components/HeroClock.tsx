@@ -37,7 +37,7 @@ export default function HeroClock() {
   const alias = IDENTITY.alias.toUpperCase();
 
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none z-20">
+    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none z-20 px-4">
       <div
         className="flex flex-col items-center leading-none"
         style={{ fontFamily: "var(--font-display)" }}
@@ -47,7 +47,7 @@ export default function HeroClock() {
           style={{
             fontSize: "clamp(100px, 22vw, 280px)",
             lineHeight: 0.82,
-            textShadow: "0 4px 60px rgba(0,0,0,0.4)",
+            textShadow: "0 4px 60px rgba(0,0,0,0.5)",
             letterSpacing: "0.02em",
           }}
         >
@@ -58,7 +58,7 @@ export default function HeroClock() {
           style={{
             fontSize: "clamp(100px, 22vw, 280px)",
             lineHeight: 0.82,
-            textShadow: "0 4px 60px rgba(0,0,0,0.4)",
+            textShadow: "0 4px 60px rgba(0,0,0,0.5)",
             letterSpacing: "0.02em",
           }}
         >
@@ -67,35 +67,35 @@ export default function HeroClock() {
       </div>
 
       <p
-        className="text-white/85 text-xs font-mono mt-5"
-        style={{ textShadow: "0 2px 12px rgba(0,0,0,0.6)" }}
+        className="text-white/95 text-xs font-mono tracking-wide mt-5 hero-enter-delayed"
+        style={{ textShadow: "0 2px 14px rgba(0,0,0,0.75)" }}
       >
         {IDENTITY.role}, {IDENTITY.location}
       </p>
 
-      <div className="flex items-center gap-8 mt-10">
-        <div className="flex flex-col items-center gap-1.5">
-          <span className="text-white/70 text-[10px] font-mono">
+      <div className="hero-enter-delayed mt-8 flex items-center gap-6 rounded-full border border-white/15 bg-black/45 px-6 py-2.5 backdrop-blur-md shadow-lg">
+        <div className="flex flex-col items-center gap-0.5">
+          <span className="text-white/75 text-[10px] font-mono uppercase tracking-widest">
             {HERO_CLOCK.siteTimezone}
           </span>
           <span
             data-testid="site-clock"
-            className="text-white/85 font-mono text-sm min-w-[7ch] text-center"
+            className="text-white font-mono text-sm min-w-[7ch] text-center"
             style={{ fontVariantNumeric: "tabular-nums" }}
           >
             {times?.siteTime ?? "\u00A0\u00A0:\u00A0\u00A0:\u00A0\u00A0"}
           </span>
         </div>
 
-        <span className="w-px h-8 bg-white/15" />
+        <span className="w-px h-7 bg-white/20" aria-hidden="true" />
 
-        <div className="flex flex-col items-center gap-1.5">
-          <span className="text-white/70 text-[10px] font-mono">
+        <div className="flex flex-col items-center gap-0.5">
+          <span className="text-white/75 text-[10px] font-mono uppercase tracking-widest">
             {HERO_CLOCK.localTimeLabel}
           </span>
           <span
             data-testid="viewer-clock"
-            className="text-white/85 font-mono text-sm min-w-[7ch] text-center"
+            className="text-white font-mono text-sm min-w-[7ch] text-center"
             style={{ fontVariantNumeric: "tabular-nums" }}
           >
             {times?.viewerTime ?? "\u00A0\u00A0:\u00A0\u00A0:\u00A0\u00A0"}

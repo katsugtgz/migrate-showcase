@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import { useViewportState } from "@/hooks/useViewportState";
@@ -18,7 +19,7 @@ function StaticCard({ isDark }: { isDark: boolean }) {
   return (
     <div className="flex items-center justify-center h-full px-4">
       <div
-        className={`rounded-xl border p-6 sm:p-8 max-w-xs sm:max-w-sm ${
+        className={`rounded-xl border p-6 sm:p-8 max-w-xs sm:max-w-sm shadow-sm transition-transform duration-300 hover:-translate-y-1 ${
           isDark
             ? "bg-[#171A1F] border-[var(--border)]"
             : "bg-[var(--bg)] border-[var(--border)]"
@@ -51,22 +52,56 @@ function StaticCard({ isDark }: { isDark: boolean }) {
 export default function IDCard() {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
-
   const { prefersReducedMotion, isSmallViewport } = useViewportState();
-
   const useStaticCard = prefersReducedMotion || isSmallViewport;
 
+  const sectionRef = useRef<HTMLElement>(null);
+  const [shouldMount3D, setShouldMount3D] = useState(false);
+
+  // Defer loading heavy Three.js + Rapier WASM bundle until user nears #id-card.
+  useEffect(() => {
+    if (useStaticCard || shouldMount3D) return;
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      const id = window.setTimeout(() => setShouldMount3D(true), 0);
+      return () => window.clearTimeout(id);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldMount3D(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "500px 0px" }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [useStaticCard, shouldMount3D]);
+
   return (
-    <section id="id-card" className="relative z-10 bg-[#E8E8E8] dark:bg-[#1a1a1a] h-screen w-full overflow-hidden">
+    <section
+      id="id-card"
+      ref={sectionRef}
+      className="relative z-10 bg-[#E8E8E8] dark:bg-[#1a1a1a] h-screen w-full overflow-hidden"
+    >
       <div className="absolute top-8 left-8 z-10">
-        <p className="text-[#555] dark:text-[var(--fg-muted)] font-mono text-xs">
+        <p className="text-[#555] dark:text-[var(--fg-muted)] font-mono text-xs uppercase tracking-wider">
           my card
         </p>
       </div>
       {useStaticCard ? (
         <StaticCard isDark={isDark} />
-      ) : (
+      ) : shouldMount3D ? (
         <IDCardScene isMobile={isSmallViewport} isDark={isDark} />
+      ) : (
+        <div className="flex items-center justify-center h-full">
+          <p className="font-mono text-xs text-[#555] dark:text-[var(--fg-muted)]">
+            Interactive 3D badge
+          </p>
+        </div>
       )}
     </section>
   );

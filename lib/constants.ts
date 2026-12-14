@@ -18,10 +18,10 @@ export const SOCIALS = [
 ];
 
 export const NAV_LINKS = [
-  { label: "Work", href: "#projects" },
-  { label: "About", href: "#about" },
-  { label: "Services", href: "#services" },
-  { label: "Contact", href: "#contact" },
+  { label: "Work", href: "/#projects" },
+  { label: "About", href: "/#about" },
+  { label: "Tools", href: "/#tools" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 export const PROJECTS = [
@@ -30,40 +30,42 @@ export const PROJECTS = [
     displayTitle: "Dea",
     subtitle: "Your virtual secretary",
     tech: "TypeScript",
+    category: "WEB APP",
     href: "https://github.com/farizink/dea",
     year: "2024",
-    imageUrl: "https://opengraph.githubassets.com/1/farizink/dea",
+    imageUrl: "/projects/dea.svg",
   },
   {
     title: "space",
     displayTitle: "Space",
     subtitle: "Personal experimental project",
     tech: "TypeScript",
+    category: "UI/UX",
     href: "https://github.com/farizink/space",
     year: "2024",
-    imageUrl: "https://opengraph.githubassets.com/1/farizink/space",
+    imageUrl: "/projects/space.svg",
   },
   {
     title: "avogado6",
     displayTitle: "Avogado6",
     subtitle: "Personal site — built with Svelte",
     tech: "Svelte",
+    category: "WEBSITE",
     href: "https://github.com/farizink/avogado6",
     year: "2024",
-    imageUrl: "https://opengraph.githubassets.com/1/farizink/avogado6",
+    imageUrl: "/projects/avogado6.svg",
   },
   {
     title: "gak-ngotak",
     displayTitle: "Gak Ngotak",
     subtitle: "Discord random auto-chat bot",
     tech: "JavaScript",
+    category: "WEB APP",
     href: "https://github.com/farizink/gak-ngotak",
     year: "2023",
-    imageUrl: "https://opengraph.githubassets.com/1/farizink/gak-ngotak",
+    imageUrl: "/projects/gak-ngotak.svg",
   },
 ];
-
-// SERVICES removed — was only consumed by deleted Services.tsx component
 
 export const SEQUENCE_FRAME_COUNT = 192;
 
@@ -161,8 +163,9 @@ export const FOOTER = {
   tagline:
     "Crafting digital experiences with code and creativity, blending aesthetics with functionality for a seamless and impactful digital presence.",
   navItems: [
-    { label: "Work", href: "#projects" },
-    { label: "About", href: "#about" },
+    { label: "Work", href: "/#projects" },
+    { label: "About", href: "/#about" },
+    { label: "Projects", href: "/projects" },
     { label: "Contact", href: "mailto:me@fariz.dev" },
   ],
   copyright: `© ${new Date().getFullYear()} Nizar Alfarizi Akbar. All rights reserved.`,

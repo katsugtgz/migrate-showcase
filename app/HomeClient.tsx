@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
 import Preloader from "@/components/Preloader";
 import Navbar from "@/components/Navbar";
 import SequenceScroll from "@/components/SequenceScroll";
@@ -12,10 +13,15 @@ import Marquee from "@/components/Marquee";
 import Quote from "@/components/Quote";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
-import CustomCursor from "@/components/CustomCursor";
-import CursorToggle from "@/components/CursorToggle";
 import { IDENTITY } from "@/lib/constants";
-import Lenis from "lenis";
+import type Lenis from "lenis";
+
+const CustomCursor = dynamic(() => import("@/components/CustomCursor"), {
+  ssr: false,
+});
+const CursorToggle = dynamic(() => import("@/components/CursorToggle"), {
+  ssr: false,
+});
 
 export default function HomeClient() {
   const lenisRef = useRef<Lenis | null>(null);
@@ -23,19 +29,39 @@ export default function HomeClient() {
 
   const handlePreloaderComplete = useCallback(() => {
     if (lenisRef.current) return;
+    if (typeof window === "undefined") return;
 
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-    });
-    lenisRef.current = lenis;
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const isFinePointer = window.matchMedia(
+      "(hover: hover) and (pointer: fine)"
+    ).matches;
 
-    function raf(time: number) {
-      lenis.raf(time);
+    // Keep native scrolling on touch/mobile and reduced-motion devices for
+    // optimal INP/TBT and zero background RAF work.
+    if (prefersReduced || !isFinePointer) return;
+
+    let cancelled = false;
+    import("lenis").then(({ default: LenisCtor }) => {
+      if (cancelled || lenisRef.current) return;
+      const lenis = new LenisCtor({
+        duration: 1.1,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+      });
+      lenisRef.current = lenis;
+
+      function raf(time: number) {
+        lenis.raf(time);
+        animationFrameRef.current = requestAnimationFrame(raf);
+      }
       animationFrameRef.current = requestAnimationFrame(raf);
-    }
-    animationFrameRef.current = requestAnimationFrame(raf);
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -53,8 +79,8 @@ export default function HomeClient() {
     <>
       <CustomCursor />
       <Preloader onComplete={handlePreloaderComplete} />
-        <Navbar />
-        <main id="main" tabIndex={-1}>
+      <Navbar />
+      <main id="main" tabIndex={-1}>
         <h1 className="sr-only">{IDENTITY.name}: Portfolio</h1>
         <SequenceScroll />
 
@@ -74,8 +100,6 @@ export default function HomeClient() {
         <Contact />
         <Footer />
         <CursorToggle />
-
-        {/* Services section removed from homepage */}
       </main>
     </>
   );

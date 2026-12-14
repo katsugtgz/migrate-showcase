@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useSyncExternalStore } from "react";
-import { LazyMotion, domAnimation, m } from "motion/react";
 import { FOOTER, SOCIALS } from "@/lib/constants";
 
 const emptySubscribe = () => () => {};
@@ -36,114 +35,88 @@ export default function Footer() {
   const year = useSyncExternalStore(
     emptySubscribe,
     () => new Date().getFullYear(),
-    () => 2025
+    () => 2026
   );
 
   return (
-    <LazyMotion features={domAnimation}>
-      <footer
-        data-testid="site-footer"
-        className="relative z-10 bg-[var(--bg)] border-t border-[var(--border)] overflow-hidden"
-      >
-        <div className="max-w-6xl mx-auto px-6 md:px-12 pt-16 pb-12">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8">
-            <div className="md:col-span-1">
-              <m.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
-              >
-                <Image
-                  src="/fariz-wordmark.svg"
-                  alt="Fariz"
-                  width={160}
-                  height={32}
-                  className="h-8 w-auto mb-6 brightness-0 dark:invert"
-                  data-testid="footer-wordmark"
-                />
-                <p className="text-[var(--fg-muted)] font-body text-sm leading-relaxed max-w-xs">
-                  {FOOTER.tagline}
-                </p>
-              </m.div>
-            </div>
-
-            <div>
-              <m.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.1 }}
-              >
-                <h3 className="text-[var(--fg-muted)] font-mono text-xs mb-4">
-                  Links
-                </h3>
-                <nav aria-label="Footer navigation">
-                  <ul className="space-y-3">
-                    {FOOTER.navItems.map((item) => (
-                      <li key={item.label}>
-                        <a
-                          href={item.href}
-                          className="text-[var(--fg-muted)] hover:text-[var(--accent)] font-body text-sm transition-colors duration-[var(--duration-fast)] min-h-11 flex items-center"
-                        >
-                          {item.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              </m.div>
-            </div>
-
-            <div>
-              <m.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-              >
-                <h3 className="text-[var(--fg-muted)] font-mono text-xs mb-4">
-                  Connect
-                </h3>
-                <div className="flex gap-4">
-                  {SOCIALS.map((s) => {
-                    const Icon = SOCIAL_ICONS[s.label];
-                    return (
-                      <a
-                        key={s.label}
-                        href={s.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={s.label}
-                        className="text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors duration-[var(--duration-fast)] min-w-11 min-h-11 flex items-center justify-center"
-                      >
-                        {Icon && <Icon className="size-5" aria-hidden="true" />}
-                      </a>
-                    );
-                  })}
-                </div>
-              </m.div>
-            </div>
+    <footer
+      data-testid="site-footer"
+      className="section-lazy relative z-10 bg-[var(--bg)] border-t border-[var(--border)] overflow-hidden"
+    >
+      <div className="max-w-6xl mx-auto px-6 md:px-12 pt-16 pb-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8 reveal-on-scroll">
+          <div className="md:col-span-1">
+            <Image
+              src="/fariz-wordmark.svg"
+              alt="Fariz"
+              width={160}
+              height={32}
+              loading="lazy"
+              className="h-8 w-auto mb-6 brightness-0 dark:invert"
+              data-testid="footer-wordmark"
+            />
+            <p className="text-[var(--fg-muted)] font-body text-sm leading-relaxed max-w-xs">
+              {FOOTER.tagline}
+            </p>
           </div>
 
-          <div className="mt-16 pt-8 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-[var(--fg-muted)] font-body text-xs tracking-wider">
-              © {year} Fariz. All rights reserved.
-            </p>
-            <m.p
-              className="font-display text-[var(--fg)]/20 select-none leading-none"
-              style={{ fontSize: "clamp(40px, 8vw, 100px)" }}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
-              aria-hidden="true"
-            >
-              FARIZ
-            </m.p>
+          <div>
+            <h3 className="text-[var(--fg-muted)] font-mono text-xs tracking-wider uppercase mb-4">
+              Links
+            </h3>
+            <nav aria-label="Footer navigation">
+              <ul className="space-y-1">
+                {FOOTER.navItems.map((item) => (
+                  <li key={item.label}>
+                    <a
+                      href={item.href}
+                      className="text-[var(--fg-muted)] hover:text-[var(--accent)] font-body text-sm transition-colors duration-[var(--duration-fast)] min-h-11 inline-flex items-center"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+
+          <div>
+            <h3 className="text-[var(--fg-muted)] font-mono text-xs tracking-wider uppercase mb-4">
+              Connect
+            </h3>
+            <div className="flex gap-3">
+              {SOCIALS.map((s) => {
+                const Icon = SOCIAL_ICONS[s.label];
+                return (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.label}
+                    className="text-[var(--fg-muted)] hover:text-[var(--accent)] hover:-translate-y-0.5 transition-[color,transform] duration-200 min-w-11 min-h-11 flex items-center justify-center"
+                  >
+                    {Icon && <Icon className="size-5" aria-hidden="true" />}
+                  </a>
+                );
+              })}
+            </div>
           </div>
         </div>
-      </footer>
-    </LazyMotion>
+
+        <div className="mt-16 pt-8 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-[var(--fg-muted)] font-body text-xs tracking-wider">
+            © {year} Fariz. All rights reserved.
+          </p>
+          <p
+            className="font-display text-[var(--fg)]/55 select-none leading-none"
+            style={{ fontSize: "clamp(40px, 8vw, 100px)" }}
+            aria-hidden="true"
+          >
+            FARIZ
+          </p>
+        </div>
+      </div>
+    </footer>
   );
 }
