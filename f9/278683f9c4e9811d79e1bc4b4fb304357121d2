@@ -1,0 +1,37 @@
+app/globals.css
+  s_52cbca50bc6268::t_2441f7ae1cee5e 252-258
+components/IDCardModel.tsx
+  s_52cbca50bc6268::t_465ed6a22dea17 20,43,45,48
+components/IDCardScene.tsx
+  s_52cbca50bc6268::t_1680616787d449 6,35,40,43,45-47,51,54,56-58,62,65,67-69
+components/Marquee.tsx
+  s_52cbca50bc6268::t_ae9325251205bf 43-44
+components/VTuberLogos.tsx
+  s_52cbca50bc6268::t_4613f15754a7e4 3,12,14,16-22,50,63,68,76
+hooks/useCardPhysics.ts
+  s_52cbca50bc6268::t_1c9b8e3675694e 3,46,66-69,98-109,111-116,118-142
+lib/constants.ts
+  s_52cbca50bc6268::t_c8c1dfad74ec98 124-135
+tests/e2e/smoke.spec.ts
+  s_52cbca50bc6268::t_4e3cb9b89b1475 62,64-84,86-90,108-128
+tests/e2e/theme.spec.ts
+  s_52cbca50bc6268::t_ca3d2f0d35fb5e 12
+tests/smoke.test.ts
+  s_52cbca50bc6268::t_ae05239c669369 1,102-103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f9278683f9c4e9811d79e1bc4b4fb304357121d2",
+  "prompts": {},
+  "sessions": {
+    "s_52cbca50bc6268": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28363-c6fd-7b30-bc8d-f05411bd2b8c",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Muhammad Naufal Mahdi <053792227@ecampus.ut.ac.id>"
+    }
+  }
+}
