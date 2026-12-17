@@ -17,7 +17,7 @@ export interface IDCardModelProps {
   cardRef: RefObject<RapierRigidBody | null>;
   isDragging: boolean;
   onPointerDown: (event: ThreeEvent<PointerEvent>) => void;
-  onPointerUp: (event?: ThreeEvent<PointerEvent>) => void;
+  onPointerUp: (event: ThreeEvent<PointerEvent>) => void;
   isDark?: boolean;
 }
 
@@ -40,12 +40,12 @@ export function IDCardModel({
   return (
     <RigidBody
       ref={cardRef}
-      type="dynamic"
+      type={isDragging ? "kinematicPosition" : "dynamic"}
       mass={1}
-      position={[0, 0, 0]}
+      position={[1.26, 0.3 - CARD_ATTACHMENT_HEIGHT, 0]}
       colliders={false}
       canSleep
-      linearDamping={4}
+      linearDamping={1.5}
       angularDamping={4}
     >
       <BallCollider args={[0.12]} position={[0, CARD_ATTACHMENT_HEIGHT, 0]} />
@@ -56,8 +56,6 @@ export function IDCardModel({
         smoothness={8}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        onLostPointerCapture={onPointerUp}
         scale={isDragging ? 1.025 : 1}
       >
         <meshPhysicalMaterial

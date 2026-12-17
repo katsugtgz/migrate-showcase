@@ -249,10 +249,13 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-.marquee-container:hover .marquee-track,
-.marquee-container:hover .marquee-track-reverse,
-.marquee-container:focus-within .marquee-track,
-.marquee-container:focus-within .marquee-track-reverse,
+@media (hover: hover) {
+  .marquee-track:hover,
+  .marquee-track-reverse:hover {
+    animation-play-state: paused;
+  }
+}
+
 .marquee-container[data-paused="true"] .marquee-track,
 .marquee-container[data-paused="true"] .marquee-track-reverse {
   animation-play-state: paused;

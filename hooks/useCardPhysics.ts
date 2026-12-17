@@ -1,13 +1,12 @@
 "use client";
 
-import { useRef, useState, useCallback, useImperativeHandle } from "react";
+import { useEffect, useRef, useState, useCallback, useImperativeHandle } from "react";
 import type { Ref } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import {
   RapierRigidBody,
   useRopeJoint,
   useSphericalJoint,
-  useRapier,
 } from "@react-three/rapier";
 import { Vector3, Quaternion } from "three";
 
@@ -44,7 +43,7 @@ export function useCardPhysics(ref: Ref<CardPhysicsHandle>) {
   const [isDragging, setIsDragging] = useState(false);
   const dragOffsetRef = useRef<Vector3 | null>(null);
 
-  const { rapier } = useRapier();
+  const capture = useRef<{ target: Element; id: number } | null>(null);
 
   // ── Chain joints ────────────────────────────────────────────
   // Vercel Ship / react-bits topology: rope links for strap, spherical joint for card rotation.
@@ -64,7 +63,10 @@ export function useCardPhysics(ref: Ref<CardPhysicsHandle>) {
           .set(state.pointer.x, state.pointer.y, 0.5)
           .unproject(state.camera);
         _dragDirection.copy(_pointerWorld).sub(state.camera.position).normalize();
-        _pointerWorld.add(_dragDirection.multiplyScalar(state.camera.position.length()));
+        _pointerWorld.copy(state.camera.position).addScaledVector(
+          _dragDirection,
+          (offset.z - state.camera.position.z) / _dragDirection.z,
+        );
 
         cardRef.current.setNextKinematicTranslation({
           x: _pointerWorld.x - offset.x,
@@ -93,39 +95,51 @@ export function useCardPhysics(ref: Ref<CardPhysicsHandle>) {
   // ── Drag handlers ──────────────────────────────────────────
   const onPointerDown = useCallback((event: ThreeEvent<PointerEvent>) => {
     event.stopPropagation();
-    if (event.target instanceof Element) {
-      event.target.setPointerCapture(event.pointerId);
-    }
+    const body = cardRef.current;
+    if (!body || capture.current) return;
+    // R3F supplies a capture target proxy, not a DOM Element.
+    const target = event.target as Element;
+    target.setPointerCapture(event.pointerId);
+    capture.current = { target, id: event.pointerId };
+    const position = body.translation();
+    dragOffsetRef.current = new Vector3(
+      event.point.x - position.x,
+      event.point.y - position.y,
+      event.point.z - position.z,
+    );
     setIsDragging(true);
-    if (cardRef.current) {
-      const translation = cardRef.current.translation();
-      dragOffsetRef.current = new Vector3(
-        event.point.x - translation.x,
-        event.point.y - translation.y,
-        event.point.z - translation.z,
-      );
-      cardRef.current.setBodyType(
-        rapier.RigidBodyType.KinematicPositionBased,
-        true,
-      );
-    }
-  }, [rapier]);
+  }, []);
 
-  const onPointerUp = useCallback((event?: ThreeEvent<PointerEvent>) => {
-    event?.stopPropagation();
-    if (
-      event?.target instanceof Element &&
-      event.target.hasPointerCapture(event.pointerId)
-    ) {
-      event.target.releasePointerCapture(event.pointerId);
-    }
-    setIsDragging(false);
+  const endDrag = useCallback(() => {
+    if (!capture.current) return;
+    const { target, id } = capture.current;
+    capture.current = null;
     dragOffsetRef.current = null;
-    if (cardRef.current) {
-      cardRef.current.setBodyType(rapier.RigidBodyType.Dynamic, true);
-      cardRef.current.wakeUp();
-    }
-  }, [rapier]);
+    setIsDragging(false);
+    if (target.hasPointerCapture(id)) target.releasePointerCapture(id);
+    cardRef.current?.wakeUp();
+  }, []);
+
+  const onPointerUp = useCallback((event: ThreeEvent<PointerEvent>) => {
+    if (capture.current?.id !== event.pointerId) return;
+    event.stopPropagation();
+    endDrag();
+  }, [endDrag]);
+
+  // Fiber handles lost capture internally without forwarding it to the mesh.
+  useEffect(() => {
+    const cancel = (event: PointerEvent) => {
+      if (capture.current?.id === event.pointerId) endDrag();
+    };
+    window.addEventListener("pointercancel", cancel);
+    window.addEventListener("lostpointercapture", cancel);
+    window.addEventListener("blur", endDrag);
+    return () => {
+      window.removeEventListener("pointercancel", cancel);
+      window.removeEventListener("lostpointercapture", cancel);
+      window.removeEventListener("blur", endDrag);
+    };
+  }, [endDrag]);
 
   // ── Imperative API for keyboard controls ────────────────────
   const resetRotation = useCallback(() => {

@@ -3,7 +3,7 @@
 import { Suspense, useRef } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
-import { Physics, RigidBody } from "@react-three/rapier";
+import { BallCollider, Physics, RigidBody } from "@react-three/rapier";
 import { useCardPhysics, type CardPhysicsHandle } from "@/hooks/useCardPhysics";
 import { IDCardModel } from "@/components/IDCardModel";
 import IDCardLanyard from "@/components/IDCardLanyard";
@@ -32,34 +32,41 @@ function IDCardSceneInner({
 
   return (
     <>
+      {/* Sensor colliders give each link mass without colliding with the badge. */}
       <RigidBody ref={anchorRef} type="fixed" position={[0, 3, 0]} />
       <RigidBody
         ref={chainRef1}
         type="dynamic"
-        position={[0.42, 2.05, 0]}
+        position={[0.42, 2.1, 0]}
         colliders={false}
         canSleep
-        linearDamping={4}
+        linearDamping={1.5}
         angularDamping={4}
-      />
+      >
+        <BallCollider args={[0.1]} mass={0.15} sensor />
+      </RigidBody>
       <RigidBody
         ref={chainRef2}
         type="dynamic"
-        position={[0.15, 1.2, 0]}
+        position={[0.84, 1.2, 0]}
         colliders={false}
         canSleep
-        linearDamping={4}
+        linearDamping={1.5}
         angularDamping={4}
-      />
+      >
+        <BallCollider args={[0.1]} mass={0.15} sensor />
+      </RigidBody>
       <RigidBody
         ref={chainRef3}
         type="dynamic"
-        position={[-0.18, 0.45, 0]}
+        position={[1.26, 0.3, 0]}
         colliders={false}
         canSleep
-        linearDamping={4}
+        linearDamping={1.5}
         angularDamping={4}
-      />
+      >
+        <BallCollider args={[0.1]} mass={0.15} sensor />
+      </RigidBody>
       <IDCardModel
         cardRef={cardRef}
         isDragging={isDragging}

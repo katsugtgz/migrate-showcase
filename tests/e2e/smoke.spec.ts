@@ -59,12 +59,35 @@ test.describe("Homepage Smoke", () => {
     await expect(rows).toHaveCount(2);
   });
 
-  test("tech logos are loaded", async ({ page }) => {
+  test("tech artwork loads and marquee copies align at the loop boundary", async ({ page }) => {
     await page.goto("/");
+    const tools = page.locator("#tools");
+    await tools.scrollIntoViewIfNeeded();
+    const logos = tools.locator(".marquee-track img");
+    await expect(logos).toHaveCount(24);
+    await logos.evaluateAll((images) =>
+      Promise.all(images.map((image) => (image as HTMLImageElement).decode())),
+    );
 
-    const logos = page.getByTestId("tech-logo");
-    const count = await logos.count();
-    expect(count).toBeGreaterThan(0);
+    const tracks = page.locator(".marquee-track, .marquee-track-reverse");
+    await expect(tracks).toHaveCount(3);
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const track of await tracks.all()) {
+        const error = await track.evaluate((row) => {
+          const first = row.children[0].getBoundingClientRect();
+          const copy = row.children[row.childElementCount / 2].getBoundingClientRect();
+          return Math.abs(copy.left - first.left - row.getBoundingClientRect().width / 2);
+        });
+        expect(error).toBeLessThan(1);
+      }
+    }
+
+    const strip = tools.locator(".marquee-track");
+    await tools.getByRole("button", { name: "Pause tool logos animation" }).click();
+    await expect(strip).toHaveCSS("animation-play-state", "paused");
+    await tools.getByRole("button", { name: "Play tool logos animation" }).click();
+    await expect(strip).toHaveCSS("animation-play-state", "running");
   });
 
   test("desktop 3D badge renders instead of the fallback", async ({ page }) => {
@@ -82,6 +105,27 @@ test.describe("Homepage Smoke", () => {
     await expect(
       page.getByText("Drag the badge; rope and card follow physics."),
     ).toHaveCount(0);
+
+    // Sample a patch inside the black badge, away from the narrow strap.
+    const badgeAt = async (x: number, y: number) => {
+      const patch = await page.screenshot({ clip: { x, y, width: 60, height: 60 } });
+      return page.evaluate(async (base64) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${base64}`;
+        await image.decode();
+        const ctx = document.createElement("canvas").getContext("2d")!;
+        ctx.drawImage(image, 0, 0, 1, 1);
+        return ctx.getImageData(0, 0, 1, 1).data[0] < 120;
+      }, patch.toString("base64"));
+    };
+    await expect.poll(() => badgeAt(640, 650), { timeout: 12000 }).toBe(true);
+    await page.mouse.move(720, 650);
+    await page.mouse.down();
+    await page.mouse.move(1080, 350);
+    await expect.poll(() => badgeAt(1000, 350)).toBe(true);
+    await page.mouse.up();
+    await expect.poll(() => badgeAt(1000, 350)).toBe(false);
+    await expect.poll(() => badgeAt(640, 650)).toBe(true);
   });
 
   test("project cards are present on homepage", async ({ page }) => {

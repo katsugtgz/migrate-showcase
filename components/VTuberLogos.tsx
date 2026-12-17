@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { TECH_LOGOS } from "@/lib/constants";
 
@@ -8,34 +9,17 @@ const MARQUEE_ITEMS = [...TECH_LOGOS, ...TECH_LOGOS].map((item, i) => ({
   uid: `tech-${item.name}-${i}`,
 }));
 
-function LogoItem({
-  name,
-  mark,
-  color,
-}: {
-  name: string;
-  mark: string;
-  color: string;
-}) {
+function LogoItem({ name, src }: (typeof TECH_LOGOS)[number]) {
   return (
-    <div
+    <Image
       data-testid="tech-logo"
-      className="relative flex-shrink-0 size-40 md:size-44 flex items-center justify-center"
-    >
-      <div
-        role="img"
-        aria-label={`${name} logo`}
-        className="size-28 md:size-32 rounded-2xl flex items-center justify-center p-3 shadow-sm transition-transform duration-300 ease-out hover:-translate-y-1.5 hover:scale-105"
-        style={{ backgroundColor: color }}
-      >
-        <span
-          aria-hidden="true"
-          className="font-heading font-semibold text-2xl md:text-3xl tracking-tight text-white"
-        >
-          {mark}
-        </span>
-      </div>
-    </div>
+      src={src}
+      alt={`${name} logo`}
+      width={192}
+      height={144}
+      loading="eager"
+      className="h-32 w-40 md:h-36 md:w-48 shrink-0 object-contain motion-safe:transition-transform motion-safe:hover:scale-105"
+    />
   );
 }
 
@@ -63,7 +47,7 @@ export default function VTuberLogos() {
       {/* Animated marquee */}
       <div
         data-paused={isPaused ? "true" : "false"}
-        className="marquee-container relative overflow-hidden motion-safe:block hidden"
+        className="marquee-container relative overflow-hidden py-3 motion-safe:block hidden"
       >
         <button
           type="button"
@@ -76,17 +60,12 @@ export default function VTuberLogos() {
         <div className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[var(--bg)] to-transparent z-10 pointer-events-none" />
         <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[var(--bg)] to-transparent z-10 pointer-events-none" />
         <div
-          className="marquee-track gap-6 md:gap-10"
+          className="marquee-track gap-6 pr-6 md:gap-10 md:pr-10"
           style={{ ["--marquee-duration" as string]: "32s" }}
           aria-hidden="true"
         >
           {MARQUEE_ITEMS.map((logo) => (
-            <LogoItem
-              key={logo.uid}
-              name={logo.name}
-              mark={logo.mark}
-              color={logo.color}
-            />
+            <LogoItem key={logo.uid} {...logo} />
           ))}
         </div>
       </div>
@@ -94,12 +73,7 @@ export default function VTuberLogos() {
       {/* Reduced-motion: static grid */}
       <div className="motion-safe:hidden flex flex-wrap justify-center gap-6 md:gap-8 px-8">
         {TECH_LOGOS.map((logo) => (
-          <LogoItem
-            key={logo.name}
-            name={logo.name}
-            mark={logo.mark}
-            color={logo.color}
-          />
+          <LogoItem key={logo.name} {...logo} />
         ))}
       </div>
     </section>

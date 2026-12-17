@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   IDENTITY,
@@ -98,9 +99,8 @@ describe("TECH_LOGOS", () => {
     for (const entry of TECH_LOGOS) {
       expect(typeof entry.name).toBe("string");
       expect(entry.name.length).toBeGreaterThan(0);
-      expect(typeof entry.mark).toBe("string");
-      expect(entry.mark.length).toBeGreaterThan(0);
-      expect(entry.color).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(entry.src).toMatch(/^\/tech\/.+\.png$/);
+      expect(existsSync(`public${entry.src}`)).toBe(true);
     }
   });
 });

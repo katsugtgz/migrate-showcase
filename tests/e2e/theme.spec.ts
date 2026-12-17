@@ -9,7 +9,7 @@ test.describe("Theme Toggle", () => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
 
-    const toggle = page.locator('button[aria-label="Toggle theme"]');
+    const toggle = page.getByRole("button", { name: /^Switch to (dark|light) theme$/ });
     await expect(toggle).toBeVisible();
 
     await page.waitForTimeout(3000);

@@ -40,8 +40,8 @@ function MarqueeRow({
       <div
         className={
           reverse
-            ? "marquee-track-reverse gap-12 whitespace-nowrap"
-            : "marquee-track gap-12 whitespace-nowrap"
+            ? "marquee-track-reverse gap-12 pr-12 whitespace-nowrap"
+            : "marquee-track gap-12 pr-12 whitespace-nowrap"
         }
       >
         {doubled.map((text, i) => (
